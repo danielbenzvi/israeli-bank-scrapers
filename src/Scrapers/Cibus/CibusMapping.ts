@@ -12,6 +12,8 @@ import {
   DEVICE_COOKIE_PREFIX,
   RATE_LIMITED_STATUS,
   REJECTED_STATUS,
+  SESSION_COOKIE_NAME,
+  SESSION_COOKIE_PREFIX,
 } from './Config/CibusApiConfig.js';
 
 /**
@@ -299,6 +301,16 @@ export function isProviderCookie(cookie: IBrowserCookie): boolean {
  */
 export function isDeviceCookie(cookie: IBrowserCookie): boolean {
   return cookie.name.startsWith(DEVICE_COOKIE_PREFIX);
+}
+
+/**
+ * True when a cookie is the session — `token`, or `token_<id>` as issued today.
+ * @param cookie - A browser cookie.
+ * @returns True when it is the session cookie.
+ */
+export function isSessionCookie(cookie: IBrowserCookie): boolean {
+  const { name } = cookie;
+  return name === SESSION_COOKIE_NAME || name.startsWith(SESSION_COOKIE_PREFIX);
 }
 
 /**

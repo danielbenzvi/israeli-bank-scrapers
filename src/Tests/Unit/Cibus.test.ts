@@ -4,6 +4,7 @@ import {
   authFailureFor,
   type ICibusDeal,
   isCountable,
+  isSessionCookie,
   partitionByActivity,
   readActivity,
   toIsoDate,
@@ -302,5 +303,36 @@ describe('Cibus — the site key is validated, not trusted', () => {
     expect(isEmptyOk).toBe(false);
     expect(isShortOk).toBe(false);
     expect(isLongOk).toBe(false);
+  });
+});
+
+describe('Cibus — which cookie is the session', () => {
+  /**
+   * Build a provider cookie for the predicate.
+   * @param name - Cookie name.
+   * @returns A minimal cookie.
+   */
+  const cookie = (name: string): Parameters<typeof isSessionCookie>[0] =>
+    ({ name, value: 'x', domain: '.pluxee.co.il', path: '/' }) as Parameters<
+      typeof isSessionCookie
+    >[0];
+
+  it('accepts the suffixed token_<id> the provider issues today', () => {
+    const suffixed = cookie('token_0a1b2c3d-a05e-4c64-aeba-0a1b2c3d4e5f');
+    const isSession = isSessionCookie(suffixed);
+    expect(isSession).toBe(true);
+  });
+
+  it('still accepts the bare token', () => {
+    const bare = cookie('token');
+    const isSession = isSessionCookie(bare);
+    expect(isSession).toBe(true);
+  });
+
+  it('does not take the device cookie, or a lookalike, for the session', () => {
+    const names = ['device_0a1b2c3d', 'tokenizer', 'x_token', 'lbsessid'];
+    const cookies = names.map(cookie);
+    const matched = cookies.filter(isSessionCookie).map(found => found.name);
+    expect(matched).toEqual([]);
   });
 });

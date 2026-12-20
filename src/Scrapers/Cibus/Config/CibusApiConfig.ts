@@ -170,8 +170,20 @@ export const BLOCKED_STATUSES: readonly number[] = [311, 403];
 /** How long to wait for the ~30-day device token to appear after auth. */
 export const DEVICE_COOKIE_TIMEOUT_MS = 15_000;
 
-/** Cookie whose value authorises the JSON calls. Never logged. */
+/**
+ * Cookie whose value authorises the JSON calls. Never logged.
+ *
+ * Matched as `token` OR `token_<id>`. By 2026-12-20 the provider issued the
+ * session as `token_<uuid>` — the same suffixed shape it already used for the
+ * device cookie — and an exact match on `token` read every successful login,
+ * password and one-time code both accepted, as "no session cookie was issued".
+ * Both household Cibus accounts went dark on it. The bare name is still
+ * accepted so an older deployment of the provider keeps working.
+ */
 export const SESSION_COOKIE_NAME = 'token';
+
+/** Prefix of the suffixed session cookie the provider issues today. Never logged. */
+export const SESSION_COOKIE_PREFIX = 'token_';
 
 /** Prefix of the ~30-day cookie that suppresses the OTP challenge. Never logged. */
 export const DEVICE_COOKIE_PREFIX = 'device_';

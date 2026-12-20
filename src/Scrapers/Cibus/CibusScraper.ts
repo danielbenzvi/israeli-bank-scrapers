@@ -17,6 +17,7 @@ import {
   isAuthenticated,
   isDeviceCookie,
   isProviderCookie,
+  isSessionCookie,
   partitionByActivity,
   splitCookie,
   toAccount,
@@ -36,7 +37,6 @@ import {
   RECAPTCHA_ACTION_LOGIN,
   RECAPTCHA_ACTION_PRECHECK,
   RECAPTCHA_READY_TIMEOUT_MS,
-  SESSION_COOKIE_NAME,
   SHOW_COMPANY_FIELD_URL,
 } from './Config/CibusApiConfig.js';
 
@@ -464,7 +464,7 @@ class CibusScraper extends BaseScraperWithBrowser<ICibusCredentials> {
   private async captureSession(): Promise<IScraperScrapingResult> {
     const cookies = await this.waitForDeviceCookie();
     const scoped = cookies.filter(isProviderCookie);
-    const hasSession = scoped.some(cookie => cookie.name === SESSION_COOKIE_NAME);
+    const hasSession = scoped.some(isSessionCookie);
     if (!hasSession) return createGenericError('no session cookie was issued');
     const device = scoped.find(isDeviceCookie);
     // Names and booleans only — a cookie value is a credential.
